@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Flashcard Profiling ASN 2025 — IPDS 6104</title>
+  <meta name="description" content="Latihan 519 soal & jawaban langsung Profiling ASN 2025 dalam bentuk flashcard interaktif dengan active recall, swipe gesture, dan spaced repetition." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <button id="btn-decks" class="deck-pill" type="button" aria-label="Pilih topik dek">
+        <span class="deck-dot" id="active-deck-dot"></span>
+        <span class="deck-pill-text">
+          <span class="deck-pill-label" id="active-deck-name">Semua Materi</span>
+          <span class="deck-pill-sub" id="active-deck-sub">519 kartu</span>
+        </span>
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+
+      <div class="topbar-actions">
+        <button id="btn-search" class="icon-btn" type="button" title="Cari soal (Ctrl+K)" aria-label="Cari soal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button id="btn-shuffle" class="icon-btn" type="button" title="Acak urutan kartu (S)" aria-label="Acak kartu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Suara efek (M)" aria-label="Suara efek">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btn-theme" class="icon-btn" type="button" title="Ganti tema Gelap/Terang" aria-label="Ganti tema">
+          <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Gamification & Session Progress Strip -->
+    <section class="stats-strip" aria-label="Progres belajar">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progress-counter">Kartu 1 / 519</span>
+          <span id="mastery-counter">Hafal: 0</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="gamify-badges">
+        <div class="stat-chip xp-chip" title="Total XP sesi ini & tersimpan">
+          <span class="chip-bolt">⚡</span>
+          <span id="xp-value">0</span>
+          <span class="chip-unit">XP</span>
+        </div>
+        <div id="combo-chip" class="stat-chip combo-chip hidden" title="Combo beruntun">
+          <span>🔥</span>
+          <span id="combo-value">2x</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Flashcard Stage -->
+    <main class="stage" id="stage">
+      <!-- Active Card View -->
+      <div id="card-container" class="card-scene">
+        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Kartu flashcard, ketuk untuk membalik">
+          <!-- FRONT: QUESTION -->
+          <div class="card-face card-front">
+            <div class="card-head">
+              <div class="badge-group">
+                <span id="front-cat-badge" class="cat-badge">Manajerial</span>
+                <span id="front-sub-badge" class="sub-badge">Integritas</span>
+              </div>
+              <div class="card-meta-right">
+                <span id="card-status-pill" class="status-pill status-new">Baru</span>
+                <span id="card-num-badge" class="num-badge">#1</span>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <p id="question-text" class="question-text">Memuat soal...</p>
+            </div>
+
+            <div class="card-foot">
+              <span class="flip-hint">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Ketuk kartu atau tekan <kbd>Spasi</kbd> untuk balik
+              </span>
+            </div>
+            <div class="corner-peel" aria-hidden="true"></div>
+          </div>
+
+          <!-- BACK: DIRECT ANSWER -->
+          <div class="card-face card-back">
+            <!-- Swipe Visual Overlays (inside card-back so text is never mirrored) -->
+            <div id="swipe-stamp-left" class="swipe-stamp swipe-left">ULANGI ↺</div>
+            <div id="swipe-stamp-right" class="swipe-stamp swipe-right">PAHAM ✓</div>
+            <div class="card-head">
+              <div class="badge-group">
+                <span class="answer-label-pill">JAWABAN LANGSUNG</span>
+                <span id="back-sub-badge" class="sub-badge">Integritas</span>
+              </div>
+              <span id="back-num-badge" class="num-badge">#1</span>
+            </div>
+
+            <div class="card-body card-body-back">
+              <p id="answer-question-mini" class="question-mini"></p>
+              <div class="answer-box">
+                <p id="answer-text" class="answer-text">...</p>
+              </div>
+              <div id="note-box" class="note-box hidden">
+                <span class="note-label">Catatan:</span>
+                <span id="note-text"></span>
+              </div>
+            </div>
+
+            <div class="card-foot">
+              <span class="flip-hint">Geser kiri (Ulangi) · Geser kanan (Paham) · Ketuk untuk lihat soal lagi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating +XP Popup -->
+        <div id="xp-toast" class="xp-toast" aria-hidden="true">+10 XP</div>
+      </div>
+
+      <!-- Session Complete Celebration Screen -->
+      <section id="complete-screen" class="complete-card hidden" aria-live="polite">
+        <div class="complete-trophy">🏆</div>
+        <h2 class="complete-title">Putaran Selesai!</h2>
+        <p id="complete-subtitle" class="complete-sub">Mantap, semua kartu di dek ini sudah ditinjau.</p>
+        <div class="complete-grid">
+          <div class="complete-stat">
+            <span class="c-val" id="c-reviewed">0</span>
+            <span class="c-lbl">Ditinjau</span>
+          </div>
+          <div class="complete-stat">
+            <span class="c-val" id="c-mastered">0</span>
+            <span class="c-lbl">Paham</span>
+          </div>
+          <div class="complete-stat">
+            <span class="c-val" id="c-xp">0</span>
+            <span class="c-lbl">XP Sesi</span>
+          </div>
+          <div class="complete-stat">
+            <span class="c-val" id="c-combo">0x</span>
+            <span class="c-lbl">Max Combo</span>
+          </div>
+        </div>
+        <div class="complete-actions">
+          <button id="btn-review-weak" class="btn btn-amber hidden" type="button">Ulangi yang Belum Hafal</button>
+          <button id="btn-restart-deck" class="btn btn-primary" type="button">Main Lagi dari Awal</button>
+          <button id="btn-choose-another" class="btn btn-ghost" type="button">Pilih Topik Lain</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Thumb-Zone Bottom Controls -->
+    <footer class="controls-dock" id="controls-dock">
+      <!-- Pre-Flip Controls -->
+      <div id="controls-front" class="controls-row controls-front">
+        <button id="btn-prev" class="nav-mini-btn" type="button" title="Kartu sebelumnya (←)" aria-label="Kartu sebelumnya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button id="btn-flip" class="btn-flip-main" type="button">
+          <span>Lihat Jawaban</span>
+          <kbd class="kbd-hide">Spasi</kbd>
+        </button>
+        <button id="btn-next" class="nav-mini-btn" type="button" title="Lewati ke kartu berikutnya (→)" aria-label="Kartu berikutnya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Post-Flip Grading Controls -->
+      <div id="controls-back" class="controls-row controls-back hidden">
+        <button id="btn-again" class="grade-btn grade-again" type="button">
+          <span class="g-main"><svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Ulangi</span>
+          <span class="g-sub">Muncul lagi cepat</span>
+        </button>
+        <button id="btn-hard" class="grade-btn grade-hard" type="button">
+          <span class="g-main"><svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg> Ragu</span>
+          <span class="g-sub">Masuk daftar review</span>
+        </button>
+        <button id="btn-good" class="grade-btn grade-good" type="button">
+          <span class="g-main"><svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M20 6 9 17l-5-5"/></svg> Paham</span>
+          <span class="g-sub">+10 XP · Hafal</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Deck Selector Drawer / Modal -->
+  <div id="modal-decks" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-decks-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-decks-title" class="modal-title">Pilih Topik Profiling ASN</h2>
+          <p class="modal-desc">519 butir soal terverifikasi · BPS Kab. Mempawah (6104)</p>
+        </div>
+        <button class="icon-btn modal-close" data-close="modal-decks" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="deck-list" class="deck-list"></div>
+      <div class="modal-footer-row">
+        <button id="btn-reset-progress" class="btn-danger-ghost" type="button">Reset Semua Progres Tersimpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="modal-search" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-search-title">
+    <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-header">
+        <h2 id="modal-search-title" class="modal-title">Cari Soal / Jawaban</h2>
+        <button class="icon-btn modal-close" data-close="modal-search" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="search-input-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" placeholder="Ketik kata kunci soal atau jawaban (mis. integritas, 2FA, RIASEC)..." autocomplete="off" />
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="data/cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
